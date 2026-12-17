@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../AgriTechApp.Tests/AgriTechApp.Tests.csproj" Id="41ceb241-8b4a-4b56-8c99-4205e9977b69" />
+  <Project Path="AgriTechApp.csproj" />
+</Solution>
