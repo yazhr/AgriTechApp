@@ -16,27 +16,33 @@ public sealed class AgriTechDao : IAgriTechDao
     }
 
     public int RegisterFarmer(Farmer farmer) => InsertReturningId(
-        "INSERT INTO dbo.Farmer (FarmerName, Phone, Address) VALUES (@name, @phone, @address); SELECT CAST(SCOPE_IDENTITY() AS int);",
+        "dbo.Farmer", "FarmerID",
+        "INSERT INTO dbo.Farmer (FarmerID, FarmerName, Phone, Address) VALUES (@id, @name, @phone, @address);",
         ("@name", farmer.FarmerName), ("@phone", farmer.Phone), ("@address", farmer.Address));
 
     public int RegisterPlot(Plot plot) => InsertReturningId(
-        "INSERT INTO dbo.Plot (FarmerID, PlotName, AreaInAcres, Location) VALUES (@farmerId, @name, @area, @location); SELECT CAST(SCOPE_IDENTITY() AS int);",
+        "dbo.Plot", "PlotID",
+        "INSERT INTO dbo.Plot (PlotID, FarmerID, PlotName, AreaInAcres, Location) VALUES (@id, @farmerId, @name, @area, @location);",
         ("@farmerId", plot.FarmerId), ("@name", plot.PlotName), ("@area", plot.AreaInAcres), ("@location", plot.Location));
 
     public int RegisterCrop(Crop crop) => InsertReturningId(
-        "INSERT INTO dbo.Crop (CropName, CropType) VALUES (@name, @type); SELECT CAST(SCOPE_IDENTITY() AS int);",
+        "dbo.Crop", "CropID",
+        "INSERT INTO dbo.Crop (CropID, CropName, CropType) VALUES (@id, @name, @type);",
         ("@name", crop.CropName), ("@type", crop.CropType));
 
     public int RegisterInput(FarmInput input) => InsertReturningId(
-        "INSERT INTO dbo.Input (InputName, InputType, IsRestricted) VALUES (@name, @type, @restricted); SELECT CAST(SCOPE_IDENTITY() AS int);",
+        "dbo.Input", "InputID",
+        "INSERT INTO dbo.Input (InputID, InputName, InputType, IsRestricted) VALUES (@id, @name, @type, @restricted);",
         ("@name", input.InputName), ("@type", input.InputType), ("@restricted", input.IsRestricted));
 
     public int RegisterBuyer(Buyer buyer) => InsertReturningId(
-        "INSERT INTO dbo.Buyer (BuyerName, Phone, Address) VALUES (@name, @phone, @address); SELECT CAST(SCOPE_IDENTITY() AS int);",
+        "dbo.Buyer", "BuyerID",
+        "INSERT INTO dbo.Buyer (BuyerID, BuyerName, Phone, Address) VALUES (@id, @name, @phone, @address);",
         ("@name", buyer.BuyerName), ("@phone", buyer.Phone), ("@address", buyer.Address));
 
     public int CreateCropCycle(CropCycle cycle) => InsertReturningId(
-        "INSERT INTO dbo.CropCycle (PlotID, CropID, StartDate, ExpectedHarvestDate, Status) VALUES (@plotId, @cropId, @start, @harvest, 'Planned'); SELECT CAST(SCOPE_IDENTITY() AS int);",
+        "dbo.CropCycle", "CycleID",
+        "INSERT INTO dbo.CropCycle (CycleID, PlotID, CropID, StartDate, ExpectedHarvestDate, Status) VALUES (@id, @plotId, @cropId, @start, @harvest, 'Planned');",
         ("@plotId", cycle.PlotId), ("@cropId", cycle.CropId), ("@start", cycle.StartDate.Date), ("@harvest", cycle.ExpectedHarvestDate.Date));
 
     public bool HasOverlappingCycle(int plotId, DateTime startDate, DateTime endDate)
@@ -97,7 +103,8 @@ public sealed class AgriTechDao : IAgriTechDao
     }
 
     public int RecordInputUsage(InputUsage usage) => InsertReturningId(
-        "INSERT INTO dbo.InputUsage (CycleID, InputID, Quantity, Cost, UsageDate) VALUES (@cycleId, @inputId, @quantity, @cost, @usageDate); SELECT CAST(SCOPE_IDENTITY() AS int);",
+        "dbo.InputUsage", "UsageID",
+        "INSERT INTO dbo.InputUsage (UsageID, CycleID, InputID, Quantity, Cost, UsageDate) VALUES (@id, @cycleId, @inputId, @quantity, @cost, @usageDate);",
         ("@cycleId", usage.CycleId), ("@inputId", usage.InputId), ("@quantity", usage.Quantity), ("@cost", usage.Cost), ("@usageDate", usage.UsageDate.Date));
 
     public void RecordHarvest(int cycleId, DateTime harvestDate, decimal quantity)
@@ -117,7 +124,8 @@ public sealed class AgriTechDao : IAgriTechDao
     }
 
     public int CreateProduceLot(ProduceLot lot) => InsertReturningId(
-        "INSERT INTO dbo.ProduceLot (CycleID, QuantityListed, QuantityAvailable, ReservePrice, LotDate) VALUES (@cycleId, @quantity, @quantity, @reservePrice, @lotDate); SELECT CAST(SCOPE_IDENTITY() AS int);",
+        "dbo.ProduceLot", "LotID",
+        "INSERT INTO dbo.ProduceLot (LotID, CycleID, QuantityListed, QuantityAvailable, ReservePrice, LotDate) VALUES (@id, @cycleId, @quantity, @quantity, @reservePrice, @lotDate);",
         ("@cycleId", lot.CycleId), ("@quantity", lot.QuantityListed), ("@reservePrice", lot.ReservePrice), ("@lotDate", lot.LotDate.Date));
 
     public decimal GetTotalListedQuantity(int cycleId)
@@ -159,19 +167,18 @@ public sealed class AgriTechDao : IAgriTechDao
                 throw new BusinessRuleException("Sale price cannot be below the lot's reserve price.");
             }
 
-            int saleId;
-            using (var insert = new SqlCommand(
-                "INSERT INTO dbo.Sale (LotID, BuyerID, QuantitySold, SalePrice, CommissionRate, SaleDate) VALUES (@lotId, @buyerId, @quantity, @price, @commission, @date); SELECT CAST(SCOPE_IDENTITY() AS int);",
-                connection, transaction))
-            {
-                insert.Parameters.Add("@lotId", SqlDbType.Int).Value = sale.LotId;
-                insert.Parameters.Add("@buyerId", SqlDbType.Int).Value = sale.BuyerId;
-                insert.Parameters.Add("@quantity", SqlDbType.Decimal).Value = sale.QuantitySold;
-                insert.Parameters.Add("@price", SqlDbType.Decimal).Value = sale.SalePrice;
-                insert.Parameters.Add("@commission", SqlDbType.Decimal).Value = sale.CommissionRate;
-                insert.Parameters.Add("@date", SqlDbType.Date).Value = sale.SaleDate.Date;
-                saleId = Convert.ToInt32(insert.ExecuteScalar());
-            }
+            var saleId = InsertReturningId(
+                connection,
+                transaction,
+                "dbo.Sale",
+                "SaleID",
+                "INSERT INTO dbo.Sale (SaleID, LotID, BuyerID, QuantitySold, SalePrice, CommissionRate, SaleDate) VALUES (@id, @lotId, @buyerId, @quantity, @price, @commission, @date);",
+                ("@lotId", sale.LotId),
+                ("@buyerId", sale.BuyerId),
+                ("@quantity", sale.QuantitySold),
+                ("@price", sale.SalePrice),
+                ("@commission", sale.CommissionRate),
+                ("@date", sale.SaleDate.Date));
 
             using (var update = new SqlCommand(
                 "UPDATE dbo.ProduceLot SET QuantityAvailable = QuantityAvailable - @quantity WHERE LotID = @lotId; UPDATE dbo.CropCycle SET Status = 'Sold' WHERE CycleID = (SELECT CycleID FROM dbo.ProduceLot WHERE LotID = @lotId) AND NOT EXISTS (SELECT 1 FROM dbo.ProduceLot WHERE CycleID = (SELECT CycleID FROM dbo.ProduceLot WHERE LotID = @lotId) AND QuantityAvailable > 0);",
@@ -303,14 +310,80 @@ public sealed class AgriTechDao : IAgriTechDao
         return rows;
     }
 
-    private static int InsertReturningId(string sql, params (string Name, object Value)[] parameters)
+    private static readonly IReadOnlyDictionary<string, string> IdentityColumns = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["dbo.Farmer"] = "FarmerID",
+        ["dbo.Plot"] = "PlotID",
+        ["dbo.Crop"] = "CropID",
+        ["dbo.Input"] = "InputID",
+        ["dbo.Buyer"] = "BuyerID",
+        ["dbo.CropCycle"] = "CycleID",
+        ["dbo.InputUsage"] = "UsageID",
+        ["dbo.ProduceLot"] = "LotID",
+        ["dbo.Sale"] = "SaleID"
+    };
+
+    private static int InsertReturningId(string tableName, string idColumn, string sql, params (string Name, object Value)[] parameters)
     {
         using var connection = OpenConnection();
-        using var command = new SqlCommand(sql, connection);
-        foreach (var parameter in parameters)
+        using var transaction = connection.BeginTransaction(IsolationLevel.Serializable);
+        try
         {
-            command.Parameters.AddWithValue(parameter.Name, parameter.Value);
+            var id = InsertReturningId(connection, transaction, tableName, idColumn, sql, parameters);
+            transaction.Commit();
+            return id;
         }
-        return Convert.ToInt32(command.ExecuteScalar());
+        catch
+        {
+            transaction.Rollback();
+            throw;
+        }
+    }
+
+    private static int InsertReturningId(
+        SqlConnection connection,
+        SqlTransaction transaction,
+        string tableName,
+        string idColumn,
+        string sql,
+        params (string Name, object Value)[] parameters)
+    {
+        if (!IdentityColumns.TryGetValue(tableName, out var expectedColumn) || !string.Equals(expectedColumn, idColumn, StringComparison.Ordinal))
+        {
+            throw new ArgumentException("The table and identity column are not supported.", nameof(tableName));
+        }
+
+        using var nextIdCommand = new SqlCommand(
+            $"SELECT CONVERT(bigint, ISNULL(MAX([{idColumn}]), 0)) + 1 FROM {tableName} WITH (TABLOCKX, HOLDLOCK);",
+            connection,
+            transaction);
+        var nextIdValue = Convert.ToInt64(nextIdCommand.ExecuteScalar());
+        if (nextIdValue > int.MaxValue)
+        {
+            throw new InvalidOperationException($"No more {idColumn} values are available.");
+        }
+
+        var nextId = (int)nextIdValue;
+        using (var enableIdentityInsert = new SqlCommand($"SET IDENTITY_INSERT {tableName} ON;", connection, transaction))
+        {
+            enableIdentityInsert.ExecuteNonQuery();
+        }
+
+        using (var command = new SqlCommand(sql, connection, transaction))
+        {
+            command.Parameters.Add("@id", SqlDbType.Int).Value = nextId;
+            foreach (var parameter in parameters)
+            {
+                command.Parameters.AddWithValue(parameter.Name, parameter.Value);
+            }
+            command.ExecuteNonQuery();
+        }
+
+        using (var disableIdentityInsert = new SqlCommand($"SET IDENTITY_INSERT {tableName} OFF;", connection, transaction))
+        {
+            disableIdentityInsert.ExecuteNonQuery();
+        }
+
+        return nextId;
     }
 }

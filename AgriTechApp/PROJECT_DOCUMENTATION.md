@@ -92,7 +92,7 @@ The sample data script includes at least five rows for each master entity and at
 
 ### Transaction behavior
 
-The application sale operation uses a SQL transaction to check lot availability and reserve price, insert the sale, decrement remaining quantity, and update the crop-cycle status when all of its lots are exhausted. The SQL report script also contains commit and rollback demonstrations for the database deliverable.
+The application sale operation uses a SQL transaction to check lot availability and reserve price, insert the sale, decrement remaining quantity, and update the crop-cycle status when all of its lots are exhausted. Application-created record IDs are allocated as the next available ID per table while holding a table lock in a transaction; this avoids gaps from failed application inserts and serializes concurrent inserts of the same record type. IDs are table-local, not a single sequence shared by all entities. Manual SQL inserts/deletes can still create gaps. The SQL report script also contains commit and rollback demonstrations for the database deliverable.
 
 ## 5. Business rules and lifecycle
 
