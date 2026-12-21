@@ -133,10 +133,16 @@ public static class MainModule
                 break;
             case 12:
                 foreach (var row in service.GetCycleFinancialReport())
-                    Console.WriteLine(Localization.Format("Cycle {0} ({1}): cost {2:C}, revenue {3:C}, commission {4:C}, profit {5:C}", row.CycleId, row.CropName, row.TotalInputCost, row.GrossRevenue, row.TotalCommission, row.Profit));
+                    Console.WriteLine(Localization.Format("Cycle {0} ({1}): cost {2:C}, revenue {3:C}", row.CycleId, row.CropName, row.TotalInputCost, row.GrossRevenue));
                 break;
             case 13:
-                foreach (var row in service.GetMostProfitableCropsReport())
+                var profitableCrops = service.GetMostProfitableCropsReport();
+                if (profitableCrops.Count == 0)
+                {
+                    Console.WriteLine(T("No crop profitability data is available."));
+                    break;
+                }
+                foreach (var row in profitableCrops)
                     Console.WriteLine(Localization.Format("{0}: profit {1:C} (cost {2:C}, revenue {3:C}, commission {4:C})", row.CropName, row.TotalProfit, row.TotalCost, row.TotalRevenue, row.TotalCommission));
                 break;
             case 14:

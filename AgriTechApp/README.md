@@ -19,12 +19,14 @@ AgriTechApp.slnx
 │   ├── Exception/                     (Custom application and rule exceptions)
 │   ├── Util/                          (SQL Server connection/configuration)
 │   ├── Main/                          (Menu-driven console application and localization)
-│   ├── Database/SQL/
-│   │   ├── 01_CreateTables.sql        (Schema and constraints)
-│   │   ├── 02_SampleData.sql          (Sample records)
-│   │   └── 03_ReportsAndTransactions.sql (View, reports, transaction examples)
+│   ├── Database/
+│   │   ├── SQL/                       (Schema, sample data, reports and transactions)
+│   │   └── Screenshots/               (ER and SQL execution evidence)
+│   ├── Menu Screenshots/              (Console menu and BR1–BR4 evidence)
+│   ├── CoverageReport/                (Generated HTML coverage report)
 │   └── appsettings.json               (SQL Server connection settings)
-└── AgriTechApp.Tests/                 (NUnit, Moq, and optional SQL integration tests)
+├── AgriTechApp.Tests/                 (NUnit, Moq, and optional SQL integration tests)
+└── Presentation/                     (Final project PPT/PPTX; optional until created)
 ```
 
 **Architecture note:** The DAO layer owns SQL access, while the Service layer applies validation and business rules. SQL queries use parameters. Sale recording uses a database transaction to insert the sale, update lot availability, and mark the crop cycle as `Sold` when all its lots are exhausted.
@@ -63,6 +65,8 @@ The SQL scripts include sample data, reporting queries, a crop-cycle financial v
 | 16 | Market Price Insights: quantity-weighted average price, highest price and buyer, and total quantity sold per crop |
 | 17 | Switch menu labels, prompts, and messages between English and Tamil |
 | 0 | Exit |
+
+**R3 — Most profitable crops:** Crops are grouped across all their crop cycles. Profit is calculated as gross sale revenue minus sales commission minus total input cost. R3 displays each crop's total profit, total cost, gross revenue, and commission, sorted from highest to lowest total profit. Cycles with input costs but no sales contribute a zero-revenue, negative-profit result.
 
 ## Business Rules
 
@@ -109,17 +113,31 @@ The suite includes service-rule tests, console/menu tests, and optional DAO inte
 
 ## Coverage Report
 
-The latest verified run passed **70 tests** and measured **93.4% line coverage** and **94.1% branch coverage**. To collect coverage with the optional SQL integration tests enabled, configure a local test-only connection string:
+The coverage report was prepared with **65 selected tests** and measures **87.3% line coverage** and **87.3% branch coverage**. To reproduce it with the optional SQL integration tests enabled, configure a local test-only connection string:
 
 ```powershell
 $env:AGRITECH_TEST_CONNECTION_STRING = "Server=localhost;Database=master;Trusted_Connection=True;TrustServerCertificate=True;Pooling=False"
-dotnet test AgriTechApp.slnx --collect:"XPlat Code Coverage" --results-directory "..\AgriTechApp.Tests\TestResults\coverage-analysis\raw"
+dotnet test AgriTechApp.slnx --filter "FullyQualifiedName~AgriTechServiceTests|FullyQualifiedName~MainModuleTests|FullyQualifiedName~RegistrationMethodsAllocateIdsAndLookupQueriesReturnRows|FullyQualifiedName~ProduceLotLookupAndTotalsHandleExistingAndMissingLots|FullyQualifiedName~ReportsCalculateYieldCycleProfitAndMarketPriceInsights" --collect:"XPlat Code Coverage" --results-directory "CoverageReport\raw"
 ```
 
-The HTML report is available at:
+Generate the HTML report with ReportGenerator:
+
+```powershell
+$report = Get-ChildItem "CoverageReport\raw" -Filter "coverage.cobertura.xml" -Recurse | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+& "CoverageReport\.tools\reportgenerator.exe" "-reports:$($report.FullName)" "-targetdir:CoverageReport" "-reporttypes:Html;TextSummary;CsvSummary" "-title:AgriTech Code Coverage Report"
+Start-Process "CoverageReport\index.html"
+```
+
+The latest HTML report is available at:
 
 ```text
-AgriTechApp.Tests\TestResults\coverage-analysis\reports\index.html
+AgriTechApp\CoverageReport\index.html
+```
+
+Open it from PowerShell:
+
+```powershell
+Start-Process "CoverageReport\index.html"
 ```
 
 Coverage results are lower when the database integration tests are skipped.
@@ -137,7 +155,51 @@ Database evidence is stored in `AgriTechApp/Database/Screenshots/`:
 - Sample data: `02_SampleData_Success.png.png`
 - Report and transaction scripts: `03_ReportsAndTransactions_Success.png.png`
 
-Add genuine runtime screenshots for the console menu, reports, and business-rule demonstrations. Jira completion and sprint-review evidence should come from the actual Jira project and trainer review.
+Console evidence is stored in `AgriTechApp/Menu Screenshots/`:
+
+- Main menu and report screenshots
+- `BR1.png`
+- `BR2.png`
+- `BR3.png`
+- `BR4.png`
+
+Jira completion and sprint-review evidence should come from the actual Jira project and trainer review.
+
+## Project Presentation
+
+Place the final Microsoft PowerPoint file in:
+
+```text
+Presentation\AgriTech_Project_Presentation.pptx
+```
+
+After creating the PPTX, add this link to the README:
+
+```markdown
+## Presentation
+
+- [Download the AgriTech project presentation](Presentation/AgriTech_Project_Presentation.pptx)
+```
+
+Suggested slide order:
+
+1. Title and team details
+2. Project overview and objectives
+3. Actors and key features
+4. Technology and layered architecture
+5. ER diagram and database relationships
+6. Database constraints and 3NF design
+7. Console menu screenshots
+8. BR1–BR4 screenshots and explanations
+9. R1–R3 and Market Price Insights
+10. Business-rule and DAO implementation summary
+11. Unit and integration testing
+12. Coverage HTML report summary
+13. Tamil language support
+14. Jira/sprint evidence and work completed
+15. Assumptions, limitations, and conclusion
+
+GitHub may display a download link for a PPTX file, but previewing depends on the browser or GitHub interface. Do not upload `bin`, `obj`, or `.vs` folders to the repository.
 
 ## Assumptions
 

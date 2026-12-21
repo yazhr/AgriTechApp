@@ -1,0 +1,44 @@
+Summary
+Generated on:;21-12-2026 - 14:51:42
+Parser:;Cobertura
+Assemblies:;1
+Classes:;30
+Files:;22
+Line coverage:;87.0%
+Covered lines:;872
+Uncovered lines:;130
+Coverable lines:;1002
+Total lines:;1437
+
+AgriTechApp;87.0%
+
+AgriTechApp.Dao.AgriTechDao;80.9%
+AgriTechApp.Entity.Buyer;93.3%
+AgriTechApp.Entity.Crop;91.6%
+AgriTechApp.Entity.CropCycle;95.4%
+AgriTechApp.Entity.CropCycleFinancialSummary;100%
+AgriTechApp.Entity.CropProfitReport;100%
+AgriTechApp.Entity.Farmer;93.3%
+AgriTechApp.Entity.FarmInput;92.8%
+AgriTechApp.Entity.InputUsage;93.7%
+AgriTechApp.Entity.LookupRecord;100%
+AgriTechApp.Entity.MarketPriceInsightReport;100%
+AgriTechApp.Entity.Plot;93.7%
+AgriTechApp.Entity.ProduceLot;94.1%
+AgriTechApp.Entity.Sale;94.7%
+AgriTechApp.Entity.YieldPerAcreReport;100%
+AgriTechApp.Exception.AgriTechException;50%
+AgriTechApp.Exception.BusinessRuleException;100%
+AgriTechApp.Exception.CropCycleOverlapException;100%
+AgriTechApp.Exception.InputValidationException;100%
+AgriTechApp.Exception.InsufficientProduceException;100%
+AgriTechApp.Exception.ProduceExceedsHarvestException;100%
+AgriTechApp.Exception.RecordNotFoundException;100%
+AgriTechApp.Exception.RestrictedInputException;100%
+AgriTechApp.Exception.SaleBelowReservePriceException;100%
+AgriTechApp.Main.ConsoleLocalization;100%
+AgriTechApp.Main.MainModule;94.8%
+AgriTechApp.Service.AgriTechService;77.6%
+AgriTechApp.Service.CropCycleFinancialCalculator;100%
+AgriTechApp.Util.DatabaseConnection;31.5%
+Program;0%

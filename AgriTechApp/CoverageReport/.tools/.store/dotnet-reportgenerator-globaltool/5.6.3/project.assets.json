@@ -1,0 +1,34 @@
+{
+  "version": 3,
+  "targets": {
+    "net11.0/win-x64": {
+      "dotnet-reportgenerator-globaltool/5.6.3": {
+        "type": "package",
+        "tools": {
+          "tools/net11.0/any/DotNetConfig.dll": {},
+          "tools/net11.0/any/DotnetToolSettings.xml": {},
+          "tools/net11.0/any/McMaster.NETCore.Plugins.dll": {},
+          "tools/net11.0/any/Microsoft.Extensions.Configuration.Binder.dll": {},
+          "tools/net11.0/any/Microsoft.Extensions.Configuration.CommandLine.dll": {},
+          "tools/net11.0/any/Microsoft.Extensions.Configuration.FileExtensions.dll": {},
+          "tools/net11.0/any/Microsoft.Extensions.Configuration.Json.dll": {},
+          "tools/net11.0/any/Microsoft.Extensions.Configuration.dll": {},
+          "tools/net11.0/any/Microsoft.Extensions.FileProviders.Physical.dll": {},
+          "tools/net11.0/any/Microsoft.Extensions.FileSystemGlobbing.dll": {},
+          "tools/net11.0/any/Microsoft.Extensions.ObjectPool.dll": {},
+          "tools/net11.0/any/ReportGenerator.Core.dll": {},
+          "tools/net11.0/any/ReportGenerator.Core.xml": {},
+          "tools/net11.0/any/ReportGenerator.DotnetCorePluginLoader.dll": {},
+          "tools/net11.0/any/ReportGenerator.DotnetCorePluginLoader.xml": {},
+          "tools/net11.0/any/ReportGenerator.deps.json": {},
+          "tools/net11.0/any/ReportGenerator.dll": {},
+          "tools/net11.0/any/ReportGenerator.exe": {},
+          "tools/net11.0/any/ReportGenerator.runtimeconfig.json": {},
+          "tools/net11.0/any/appsettings.json": {}
+        }
+      }
+    }
+  },
+  "libraries": {},
+  "projectFileDependencyGroups": {}
+}
