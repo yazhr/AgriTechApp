@@ -1,4 +1,4 @@
-🌱 AgriTech — From Farm Planning to Market Sales
+# 🌱 AgriTech — From Farm Planning to Market Sales
 
 **🌾 From seed to sale, one console: AgriTech plans your crop, tracks every rupee spent, and carries the harvest to the buyer, with the profit worked out and Tamil labels for the farmer.**
 
