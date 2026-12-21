@@ -1,4 +1,4 @@
-<img width="1917" height="1077" alt="01_CreateTables_Success png" src="https://github.com/user-attachments/assets/627e014d-aba0-4af0-abd1-878d2f5627a3" /># 🌱 AgriTech — From Farm Planning to Market Sales
+# 🌱 AgriTech — From Farm Planning to Market Sales
 
 **🌾 From seed to sale, one console: AgriTech plans your crop, tracks every rupee spent, and carries the harvest to the buyer, with the profit worked out and Tamil labels for the farmer.**
 
