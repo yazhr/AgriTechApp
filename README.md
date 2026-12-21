@@ -208,8 +208,7 @@ Sale recording is transactional: the application inserts the sale and updates lo
 |---|---|
 | BR1 — Crop-cycle overlap | <img width="875" height="118" alt="BR1" src="https://github.com/user-attachments/assets/516e1e35-1bd7-48dd-9b83-ab9dcf2fc85b" />|
 | BR2 — Restricted input timing | <img width="1083" height="148" alt="BR2" src="https://github.com/user-attachments/assets/10e9b05a-0382-48b2-a858-7a52f491a737" /> |
-| BR3 — Harvest/listing quantity | <img width="887" height="105" alt="BR3" src="https://github.com/user-attachments/assets/7a18d33f-86e8-4c6d-ae29-c185e3563f53" />
- |
+| BR3 — Harvest/listing quantity | <img width="887" height="105" alt="BR3" src="https://github.com/user-attachments/assets/7a18d33f-86e8-4c6d-ae29-c185e3563f53" />|
 | BR4 — Sale reserve price | <img width="766" height="163" alt="BR4" src="https://github.com/user-attachments/assets/f2c9a5cf-3f64-46ba-81d5-5013e5e6e046" />|
 
 ### Database evidence
