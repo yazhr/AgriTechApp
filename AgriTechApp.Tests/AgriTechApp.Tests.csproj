@@ -19,6 +19,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AgriTechApp\AgriTechApp.csproj" />
+    <None Include="..\AgriTechApp\Database\SQL\01_CreateTables.sql" Link="TestData\01_CreateTables.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\AgriTechApp\Database\SQL\03_ReportsAndTransactions.sql" Link="TestData\03_ReportsAndTransactions.sql" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
