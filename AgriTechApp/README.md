@@ -1,66 +1,152 @@
-# AgriTech Precision Farming and Farm-to-Market
+# AgriTech Precision Farming and Farm-to-Market Platform
 
-A menu-driven C# console application backed by SQL Server. The project keeps database queries in `Dao` and business operations and rules in `Service`, with database configuration in `Util`. See [PROJECT_DOCUMENTATION.md](PROJECT_DOCUMENTATION.md) for the complete architecture, database, business-rule, test, Jira-planning, and evidence guide.
+A database-backed, layered **C# 14 / .NET 10 console application** for managing farm activities from crop planning to produce sales. It uses **Microsoft SQL Server**, T-SQL, and ADO.NET. The NUnit and Moq test suite covers business rules, console behavior, reports, and database operations.
 
-## Project layers
+## Actors
 
-- `Entity/` — domain entities matching the SQL tables and report result models.
-- `Dao/` — parameterized T-SQL access and the atomic sale/stock transaction.
-- `Service/` — application operations, validation, and crop-cycle business rules.
-- `Exception/` — application, validation, not-found, and business-rule exceptions.
-- `Util/` — SQL Server connection creation and configuration loading.
-- `Main/` — interactive console menu for registration, crop-cycle operations, sales, record lookup, and reports.
-- `Database/SQL/` — separate SQL Server scripts for tables, sample data, and reports/transaction demonstrations.
+- **Farmer:** Registers farms and crops, plans crop cycles, records input use and harvests, lists produce, and tracks sales.
+- **Buyer:** Purchases produce lots at or above their reserve price.
+- **Agronomist:** Reviews crop-cycle activity, input usage, yields, and profitability reports.
 
-## Setup and run
+## Solution Structure and Layered Architecture
 
-1. In SQL Server Management Studio, execute `Database/SQL/01_CreateTables.sql`, then `Database/SQL/02_SampleData.sql`, then `Database/SQL/03_ReportsAndTransactions.sql` against the same SQL Server instance. The first script creates `AgriTechDB`; run the scripts in this order to create and seed the database and then view the reports.
-2. Edit `appsettings.json` if your SQL Server instance differs from `localhost`. The sample uses Windows authentication. Alternatively, set `AGRITECH_CONNECTION_STRING` to your SQL Server connection string; do not commit credentials.
-3. Run `dotnet restore` and `dotnet run` from the project directory. After database setup, use the console for routine application work and record lookups; you do not need to open a SQL tool to check IDs or transaction history.
+```text
+AgriTechApp.slnx
+├── AgriTechApp/                       (Console application, .NET 10 / C# 14)
+│   ├── Entity/                        (Domain entities and report models)
+│   ├── Dao/                           (DAO interface and parameterized ADO.NET queries)
+│   ├── Service/                       (Service interface, validation, business rules)
+│   ├── Exception/                     (Custom application and rule exceptions)
+│   ├── Util/                          (SQL Server connection/configuration)
+│   ├── Main/                          (Menu-driven console application and localization)
+│   ├── Database/SQL/
+│   │   ├── 01_CreateTables.sql        (Schema and constraints)
+│   │   ├── 02_SampleData.sql          (Sample records)
+│   │   └── 03_ReportsAndTransactions.sql (View, reports, transaction examples)
+│   └── appsettings.json               (SQL Server connection settings)
+└── AgriTechApp.Tests/                 (NUnit, Moq, and optional SQL integration tests)
+```
 
-Use menu option **14 — View records and IDs** to browse farmers, plots, crops, inputs, buyers, crop cycles, produce lots, input usage history, and sales history directly in the console. Option **15** registers a new farm input, and option **16** shows average and highest sale prices per crop, the buyer associated with the highest price, and total quantity sold. The application allocates the next ID under a database lock separately for each record type, so failed inserts do not consume IDs and normal application-created records follow the next available number. IDs are not one global sequence across all tables; direct SQL inserts or deleting existing records outside the application can affect continuity. Use the IDs shown in the console. The menu accepts dates in `yyyy-MM-dd` format and decimal values with `.` as the decimal separator.
+**Architecture note:** The DAO layer owns SQL access, while the Service layer applies validation and business rules. SQL queries use parameters. Sale recording uses a database transaction to insert the sale, update lot availability, and mark the crop cycle as `Sold` when all its lots are exhausted.
 
-## Implemented behavior
+## Database Design and Relationships
 
-The menu supports farmer, plot, crop, input, and buyer registration; crop-cycle planning and sowing; input usage; recording harvests and produce lots; sales with commission; browsing master records and transaction histories; and reports for yield per acre, crop-cycle cost versus revenue, most profitable crops, and market price insights. The market report uses quantity-weighted average sale price per crop and shows its highest sale price and buyer. The service checks cycle overlap, restricted-input timing, harvest-to-lot quantities, and reserve prices. A sale insert and lot inventory update run in one SQL transaction.
+The SQL Server schema represents nine entities:
 
-## Assumptions
+`Farmer`, `Plot`, `Crop`, `CropCycle`, `Input`, `InputUsage`, `ProduceLot`, `Buyer`, and `Sale`.
 
-- A crop cycle's expected harvest date is used as the end of its planned date range for overlap checks.
-- Restricted pesticide use on the date exactly 14 days before expected harvest is rejected.
-- A crop cycle becomes `Sold` when all its produce lots have zero available quantity.
-- Commission is entered and stored as a percentage from 0 to 100.
-- SQL Server is the assigned track; monetary and quantity values use `decimal`.
+It uses primary keys, foreign keys, unique and non-null constraints, and check constraints. `InputUsage` is the junction table for the many-to-many relationship between crop cycles and inputs.
 
-## Build and test
+Key relationships include:
 
-Run these commands from the `AgriTechApp` project directory. The solution includes the application and its NUnit test project.
+- Farmer → Plots
+- Plot → Crop cycles
+- Crop → Crop cycles
+- Crop cycle ↔ Inputs through `InputUsage`
+- Crop cycle → Produce lots
+- Produce lot → Sales
+- Buyer → Sales
+
+The SQL scripts include sample data, reporting queries, a crop-cycle financial view, and transaction examples.
+
+## Features and Reports
+
+| Menu option | Function |
+|---|---|
+| 1–4 | Register farmers, plots, crops, and buyers |
+| 5–10 | Plan crop cycles, mark them sown, record inputs and harvests, list produce, and record sales |
+| 11 — R1 | Yield per acre per crop |
+| 12 — R2 | Crop-cycle costs, revenue, commission, and profit |
+| 13 — R3 | Most profitable crops |
+| 14 | Browse records and IDs, including input and sales history |
+| 15 | Register a farm input and indicate whether it is restricted |
+| 16 | Market Price Insights: quantity-weighted average price, highest price and buyer, and total quantity sold per crop |
+| 17 | Switch menu labels, prompts, and messages between English and Tamil |
+| 0 | Exit |
+
+## Business Rules
+
+- **BR1 — Crop-cycle overlap:** A plot cannot have overlapping planned or sown crop cycles. The expected harvest date is treated as the planned end date.
+- **BR2 — Restricted input:** Restricted inputs cannot be used on or within 14 days before expected harvest. The exact 14-day boundary is rejected.
+- **BR3 — Harvest quantity:** The total quantity listed in produce lots cannot exceed the recorded harvest quantity.
+- **BR4 — Reserve price:** A sale price cannot be below the lot’s reserve price.
+
+The application also prevents sales above the available lot quantity and validates IDs, dates, numeric values, and required text. The crop-cycle lifecycle is **Planned → Sown → Harvested → Sold**. Profit is calculated as sale revenue minus commission and input costs.
+
+## Setup and Run
+
+### 1. Create and seed the database
+
+Run these commands from the `AgriTechApp` project directory, or execute the scripts in order in SQL Server Management Studio:
+
+```powershell
+sqlcmd -S localhost -E -C -i Database\SQL\01_CreateTables.sql
+sqlcmd -S localhost -E -C -i Database\SQL\02_SampleData.sql
+sqlcmd -S localhost -E -C -i Database\SQL\03_ReportsAndTransactions.sql
+```
+
+The first script creates `AgriTechDB` if needed. If your SQL Server setup differs, update `appsettings.json` or set `AGRITECH_CONNECTION_STRING`. Do not commit credentials.
+
+### 2. Build and run the console app
 
 ```powershell
 dotnet restore AgriTechApp.slnx
 dotnet build AgriTechApp.slnx
+dotnet run --project AgriTechApp.csproj
+```
+
+Database-backed menu options require SQL Server and the configured database to be available. Dates use `yyyy-MM-dd`; decimal values use `.` as the decimal separator.
+
+## Tests
+
+Run the test suite from the `AgriTechApp` directory:
+
+```powershell
 dotnet test AgriTechApp.slnx
 ```
 
-To run only the tests:
+The suite includes service-rule tests, console/menu tests, and optional DAO integration tests. The integration tests require a SQL Server connection with permission to create and drop databases. They create and remove a uniquely named temporary database and do not modify the application’s `AgriTechDB`.
+
+## Coverage Report
+
+The latest verified run passed **70 tests** and measured **93.4% line coverage** and **94.1% branch coverage**. To collect coverage with the optional SQL integration tests enabled, configure a local test-only connection string:
 
 ```powershell
-dotnet test ..\AgriTechApp.Tests\AgriTechApp.Tests.csproj
+$env:AGRITECH_TEST_CONNECTION_STRING = "Server=localhost;Database=master;Trusted_Connection=True;TrustServerCertificate=True;Pooling=False"
+dotnet test AgriTechApp.slnx --collect:"XPlat Code Coverage" --results-directory "..\AgriTechApp.Tests\TestResults\coverage-analysis\raw"
 ```
 
-The service tests use a mocked DAO, so they do not require a live SQL Server database. The console application does require the configured database to be available.
+The HTML report is available at:
 
-## Screenshots and submission evidence
+```text
+AgriTechApp.Tests\TestResults\coverage-analysis\reports\index.html
+```
 
-The ER diagram and SQL execution screenshots are stored in `Database/Screenshots/`:
+Coverage results are lower when the database integration tests are skipped.
 
-- [ER diagram](Database/Screenshots/AgriTech_ER_Diagram.png.png)
-- [Create tables execution](Database/Screenshots/01_CreateTables_Success.png.png)
-- [Sample data execution](Database/Screenshots/02_SampleData_Success.png.png)
-- [Reports and transaction script execution](Database/Screenshots/03_ReportsAndTransactions_Success.png.png)
+## Tamil Language Support
 
-Runtime evidence still to add in `Database/Screenshots/`: console menu; R1, R2, R3 and Market Price Insights output; restricted-input rejection; oversized-lot rejection; and a successful sale showing commission/profit. Use genuine output screenshots and avoid exposing credentials. See [PROJECT_DOCUMENTATION.md](PROJECT_DOCUMENTATION.md) for suggested filenames and the full evidence checklist.
+Menu option **17** switches farmer-facing labels, prompts, and messages between English and Tamil. Console input/output uses UTF-8. The terminal controls font selection and Tamil glyph rendering; on Windows, try **Nirmala UI** or **Latha** in Windows Terminal’s **Settings → Profiles → Defaults → Appearance**.
 
-## AI assistance
+## Project Evidence
 
-GitHub Copilot assisted with code, unit tests, and documentation. Review the project code and be prepared to explain its design and implementation during the demo.
+Database evidence is stored in `AgriTechApp/Database/Screenshots/`:
+
+- ER diagram: `AgriTech_ER_Diagram.png.png`
+- Table creation: `01_CreateTables_Success.png.png`
+- Sample data: `02_SampleData_Success.png.png`
+- Report and transaction scripts: `03_ReportsAndTransactions_Success.png.png`
+
+Add genuine runtime screenshots for the console menu, reports, and business-rule demonstrations. Jira completion and sprint-review evidence should come from the actual Jira project and trainer review.
+
+## Assumptions
+
+- Expected harvest date is the planned end date for crop-cycle overlap checks.
+- Restricted-input use exactly 14 days before expected harvest is disallowed.
+- A crop cycle becomes `Sold` when all its lots have no available quantity.
+- Commission is a percentage from 0 to 100.
+- SQL Server is the selected track; monetary values use C# `decimal` and SQL `DECIMAL`.
+
+## AI Assistance
+
+GitHub Copilot assisted with code, tests, and documentation. The project owner should review the code and be prepared to explain its design and implementation.
