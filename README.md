@@ -1,4 +1,4 @@
-# 🌱 AgriTech — From Farm Planning to Market Sales
+<img width="1918" height="1078" alt="Screenshot 2026-12-19 092214" src="https://github.com/user-attachments/assets/872607d6-4077-4315-885c-ec80fd1566ab" /># 🌱 AgriTech — From Farm Planning to Market Sales
 
 **🌾 From seed to sale, one console: AgriTech plans your crop, tracks every rupee spent, and carries the harvest to the buyer, with the profit worked out and Tamil labels for the farmer.**
 
@@ -313,6 +313,30 @@ Start-Process ".\CoverageReport\index.html"
 Regenerate the report before quoting coverage percentages; results depend on which tests ran and whether SQL integration tests were enabled.
 <img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/f8f2815e-7f25-43de-8ad3-2541cc2f74f1" />
 
+## Project management (Jira)
+
+The project was planned and delivered in three sprints using a Jira board.
+
+| Sprint | Days | Goal |
+|---|---|---|
+| Sprint 1 | Days 1–3 | Database and domain model |
+| Sprint 2 | Days 4–7 | Data access and business logic |
+| Sprint 3 | Days 8–10 | Application, testing and delivery |
+
+**Jira board:** <img width="1918" height="1078" alt="Screenshot 2026-12-19 092108" src="https://github.com/user-attachments/assets/4f120de9-a5fe-4001-94bd-a1d95087a840" />
+
+
+### Board and sprint evidence
+
+-SPRINT 1
+<img width="1918" height="1078" alt="Screenshot 2026-12-19 092156" src="https://github.com/user-attachments/assets/8b03b43f-e360-4719-b349-b25334019e3d" />
+
+-SPRINT 2
+<img width="1918" height="1078" alt="Screenshot 2026-12-19 092205" src="https://github.com/user-attachments/assets/4f4e6d3d-f581-4fb9-a1eb-d84ead87b4a7" />
+
+-SPRINT 3
+<img width="1918" height="1078" alt="Screenshot 2026-12-19 092214" src="https://github.com/user-attachments/assets/f2b80b88-ffe4-4041-9ca2-7297ce07ca18" />
+
 ## Language support
 
 Menu option **17** switches the console interface between English and Tamil. The language setting lasts for the current application session. Tamil glyphs and text shaping depend on the terminal's font and rendering support; on Windows, try Windows Terminal with **Nirmala UI** or **Latha** if Tamil text does not render clearly.
@@ -326,4 +350,4 @@ The repository also contains a formal Word project report: `AgriTechApp_Project_
 - This is a console application, not a web or mobile application.
 - SQL Server must be available for database-backed operations.
 - Sample data is intended for demonstration and local testing.
-- Add a license file and license name if you intend to publish or redistribute the project.<img width="603" height="421" alt="Menu" src="https://github.com/user-attachments/assets/fc8867b5-b88c-4b0e-aed9-99601634c547" />
+- Add a license file and license name if you intend to publish or redistribute the project.
