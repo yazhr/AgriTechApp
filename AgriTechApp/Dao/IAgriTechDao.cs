@@ -17,6 +17,7 @@ public interface IAgriTechDao
     int RecordInputUsage(InputUsage usage);
     void RecordHarvest(int cycleId, DateTime harvestDate, decimal quantity);
     int CreateProduceLot(ProduceLot lot);
+    ProduceLot GetProduceLot(int lotId);
     decimal GetTotalListedQuantity(int cycleId);
     int RecordSale(Sale sale);
     IReadOnlyList<LookupRecord> GetFarmers();

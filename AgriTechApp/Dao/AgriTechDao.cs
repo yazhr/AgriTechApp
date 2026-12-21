@@ -128,6 +128,23 @@ public sealed class AgriTechDao : IAgriTechDao
         "INSERT INTO dbo.ProduceLot (LotID, CycleID, QuantityListed, QuantityAvailable, ReservePrice, LotDate) VALUES (@id, @cycleId, @quantity, @quantity, @reservePrice, @lotDate);",
         ("@cycleId", lot.CycleId), ("@quantity", lot.QuantityListed), ("@reservePrice", lot.ReservePrice), ("@lotDate", lot.LotDate.Date));
 
+    public ProduceLot GetProduceLot(int lotId)
+    {
+        using var connection = OpenConnection();
+        using var command = new SqlCommand(
+            "SELECT LotID, CycleID, QuantityListed, QuantityAvailable, ReservePrice, LotDate FROM dbo.ProduceLot WHERE LotID = @lotId;",
+            connection);
+        command.Parameters.Add("@lotId", SqlDbType.Int).Value = lotId;
+        using var reader = command.ExecuteReader();
+        if (!reader.Read())
+        {
+            throw new RecordNotFoundException($"Produce lot {lotId} was not found.");
+        }
+
+        return new ProduceLot(reader.GetInt32(0), reader.GetInt32(1), reader.GetDecimal(2),
+            reader.GetDecimal(3), reader.GetDecimal(4), reader.GetDateTime(5));
+    }
+
     public decimal GetTotalListedQuantity(int cycleId)
     {
         using var connection = OpenConnection();
@@ -160,11 +177,11 @@ public sealed class AgriTechDao : IAgriTechDao
 
             if (sale.QuantitySold > available)
             {
-                throw new BusinessRuleException("Sale quantity exceeds the lot's available quantity.");
+                throw new InsufficientProduceException("Sale quantity exceeds the lot's available quantity.");
             }
             if (sale.SalePrice < reservePrice)
             {
-                throw new BusinessRuleException("Sale price cannot be below the lot's reserve price.");
+                throw new SaleBelowReservePriceException("Sale price cannot be below the lot's reserve price.");
             }
 
             var saleId = InsertReturningId(
@@ -243,15 +260,18 @@ public sealed class AgriTechDao : IAgriTechDao
     public IReadOnlyList<CropCycleFinancialSummary> GetCycleFinancialReport()
     {
         using var connection = OpenConnection();
-        using var command = new SqlCommand("SELECT CycleID, CropName, TotalInputCost, GrossRevenue, TotalCommission, NetRevenue, Profit FROM dbo.vw_CropCycleFinancialSummary ORDER BY CycleID;", connection);
+        using var command = new SqlCommand("SELECT CycleID, CropName, TotalInputCost, GrossRevenue, TotalCommission FROM dbo.vw_CropCycleFinancialSummary ORDER BY CycleID;", connection);
         using var reader = command.ExecuteReader();
         var rows = new List<CropCycleFinancialSummary>();
         while (reader.Read())
         {
             rows.Add(new CropCycleFinancialSummary
             {
-                CycleId = reader.GetInt32(0), CropName = reader.GetString(1), TotalInputCost = reader.GetDecimal(2),
-                GrossRevenue = reader.GetDecimal(3), TotalCommission = reader.GetDecimal(4), NetRevenue = reader.GetDecimal(5), Profit = reader.GetDecimal(6)
+                CycleId = reader.GetInt32(0),
+                CropName = reader.GetString(1),
+                TotalInputCost = reader.GetDecimal(2),
+                GrossRevenue = reader.GetDecimal(3),
+                TotalCommission = reader.GetDecimal(4)
             });
         }
         return rows;

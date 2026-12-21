@@ -26,7 +26,7 @@ AgriTechApp is a layered, menu-driven C# console application for smallholder far
 | `Service/` | `IAgriTechService` contract, validation, and business rules. |
 | `Exception/` | Project base exception and validation, business-rule, and not-found exceptions. |
 | `Util/` | SQL Server connection creation from settings/environment configuration. |
-| `Main/` | Input validation, console menu loop, report display, and friendly exception handling. |
+| `Main/` | UTF-8 console input/output, input validation, console menu loop, report display, and friendly exception handling. |
 | `Database/SQL/` | Separate SQL Server scripts for tables, sample data, reports, and transaction examples. |
 | `Database/Screenshots/` | ER diagram and database execution screenshots. |
 | `AgriTechApp.Tests/` | NUnit tests for service behavior, rule checks, and report delegation/results. |
@@ -103,7 +103,7 @@ The application sale operation uses a SQL transaction to check lot availability 
 - **Lifecycle:** Planned → Sown → Harvested → Sold. A cycle becomes Sold when every produce lot for that cycle has no available quantity.
 - **Profit:** gross sale revenue less sale commission and input costs. Commission is supplied as a percentage from 0 to 100.
 
-The service validates IDs, required text, dates, numeric ranges, lifecycle stage, and these business rules. Violations raise project exceptions and are displayed by the console application.
+The service validates IDs, required text, dates, numeric ranges, lifecycle stage, and these business rules. Violations raise project exceptions and are displayed by the console application. Specific exceptions distinguish overlapping crop cycles, restricted-input timing, produce exceeding harvest, below-reserve sales, and insufficient produce, alongside input-validation and record-not-found exceptions.
 
 ## 6. Configuration and running the application
 
@@ -133,7 +133,19 @@ Run only the test project:
 dotnet test ..\AgriTechApp.Tests\AgriTechApp.Tests.csproj
 ```
 
-The latest recorded Visual Studio test run discovered and passed **23 tests (23 passed, 0 failed)**. Coverage includes valid/invalid registration, crop-cycle overlap, restricted-input timing, harvest-to-lot limits, reserve-price behavior, lifecycle delegation, profit calculations, report results, missing records, and validation, including populated and empty Market Price Insights results. These are unit tests using a mocked DAO for service behavior; they do not prove connectivity or execute the reporting SQL against SQL Server. Run the SQL scripts against the target database separately to verify database integration.
+The verified run discovered and passed **70 tests (70 passed, 0 failed)**, including menu/input flow tests and DAO integration tests against a temporary SQL Server database created and dropped by the test fixture. The integration fixture runs only when `AGRITECH_TEST_CONNECTION_STRING` points to a SQL Server `master` connection that has permission to create/drop databases; otherwise those database integration tests are skipped, while unit tests still run. The suite exercises registration, rule checks and boundaries, lifecycle changes, database transactions, reports, validation paths, and localization.
+
+To reproduce Cobertura collection and generate the HTML report from this directory, configure the local test-only administrator connection (do not use production credentials) and run:
+
+```powershell
+$env:AGRITECH_TEST_CONNECTION_STRING = "Server=localhost;Database=master;Trusted_Connection=True;TrustServerCertificate=True;Pooling=False"
+dotnet test AgriTechApp.slnx --collect:"XPlat Code Coverage" --results-directory "..\AgriTechApp.Tests\TestResults\coverage-analysis\raw"
+dotnet tool install dotnet-reportgenerator-globaltool --tool-path "..\AgriTechApp.Tests\TestResults\coverage-analysis\.tools"
+$coverageFile = Get-ChildItem "..\AgriTechApp.Tests\TestResults\coverage-analysis\raw" -Filter "coverage.cobertura.xml" -Recurse | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+& "..\AgriTechApp.Tests\TestResults\coverage-analysis\.tools\reportgenerator.exe" "-reports:$($coverageFile.FullName)" "-targetdir:..\AgriTechApp.Tests\TestResults\coverage-analysis\reports" "-reporttypes:Html;TextSummary" "-title:AgriTech Coverage Report"
+```
+
+With all 70 tests enabled, the verified Cobertura run measured **93.4% line coverage** and **94.1% branch coverage**. The generated detailed HTML report is at `..\AgriTechApp.Tests\TestResults\coverage-analysis\reports\index.html`. Coverage differs when the isolated database tests are skipped. These integration tests validate database operations using the project schema/view; they do not replace running the sample-data and demo scripts against the intended database.
 
 ## 8. Evidence and screenshot locations
 
@@ -177,9 +189,16 @@ For each Jira story, keep its description, acceptance criteria, subtasks, assign
 - Restricted input usage exactly 14 days before expected harvest is rejected.
 - Commission is recorded as a percentage, not a currency amount.
 - The current `appsettings.json` uses a local SQL Server/Windows-authentication example; change it for the target environment without committing credentials.
-- Automated tests are unit tests; live SQL connectivity, schema execution, and actual menu-to-database end-to-end testing must be verified separately.
+- DAO integration tests use a disposable, uniquely named SQL Server database and require `AGRITECH_TEST_CONNECTION_STRING` with create/drop database permissions; they are skipped when the variable is unset. The test fixture does not modify the configured `AgriTechDB`.
 - Application runtime screenshots listed above should only be marked complete once added to the screenshots folder and linked from the README/Jira.
+- Jira completion and sprint-review evidence must be captured from the actual Jira board and trainer review; they cannot be inferred from source code or generated as project evidence.
 
-## 11. AI assistance disclosure
+## 11. Optional Tamil console language and display
+
+The main menu option **17 — Switch language (English/Tamil)** toggles the console interface between English and Tamil. Farmer-facing menu labels, record browsing labels, input prompts, validation messages, and operation/report output are localized. Console input/output is configured for UTF-8. Names and other values entered by users or loaded from the database are displayed as stored. The language switch is session-only, starts in English after each launch, and does not translate data values.
+
+A console app cannot bundle or select a font, set a separate font for Tamil, or control the terminal's Tamil text-shaping/rendering. The host terminal owns those settings; therefore the font used to edit the source code may differ from the font used by the running console. For Windows, launch the app in the standalone **Windows Terminal** app, then open **Settings → Profiles → Defaults → Appearance**. Try **Nirmala UI** or **Latha**, increase font size as needed, save, and open a new PowerShell tab before running the app. If available, `Cascadia Mono, Nirmala UI` provides a monospaced primary font with Tamil fallback. If Tamil glyphs still look joined or unclear, try the other font or another terminal host: changing UTF-8 settings or application code cannot correct a terminal's font-shaping limitation. The Visual Studio-hosted Developer PowerShell may render differently from standalone Windows Terminal.
+
+## 12. AI assistance disclosure
 
 GitHub Copilot assisted with code, tests, and documentation. The project owner should review the implementation and be prepared to explain the data model, business rules, SQL queries, transaction behavior, and test coverage during the capstone demo.

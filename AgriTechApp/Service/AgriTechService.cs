@@ -62,7 +62,7 @@ public sealed class AgriTechService : IAgriTechService
         }
         if (_dao.HasOverlappingCycle(cycle.PlotId, cycle.StartDate, cycle.ExpectedHarvestDate))
         {
-            throw new BusinessRuleException("This plot already has a crop cycle that overlaps those dates.");
+            throw new CropCycleOverlapException("This plot already has a crop cycle that overlaps those dates.");
         }
         return _dao.CreateCropCycle(cycle);
     }
@@ -94,7 +94,7 @@ public sealed class AgriTechService : IAgriTechService
         }
         if (farmInput.IsRestricted && usage.UsageDate.Date >= cycle.ExpectedHarvestDate.Date.AddDays(-14))
         {
-            throw new BusinessRuleException("A restricted input cannot be used within 14 days before expected harvest.");
+            throw new RestrictedInputException("A restricted input cannot be used within 14 days before expected harvest.");
         }
         return _dao.RecordInputUsage(usage);
     }
@@ -132,7 +132,7 @@ public sealed class AgriTechService : IAgriTechService
         }
         if (_dao.GetTotalListedQuantity(lot.CycleId) + lot.QuantityListed > cycle.HarvestedQuantity)
         {
-            throw new BusinessRuleException("The total quantity listed cannot exceed the quantity harvested.");
+            throw new ProduceExceedsHarvestException("The total quantity listed cannot exceed the quantity harvested.");
         }
         return _dao.CreateProduceLot(lot);
     }
@@ -145,6 +145,17 @@ public sealed class AgriTechService : IAgriTechService
         {
             throw new InputValidationException("Sale quantity must be positive, price non-negative, and commission between 0 and 100 percent.");
         }
+
+        var lot = _dao.GetProduceLot(sale.LotId);
+        if (sale.QuantitySold > lot.QuantityAvailable)
+        {
+            throw new InsufficientProduceException("Sale quantity exceeds the lot's available quantity.");
+        }
+        if (sale.SalePrice < lot.ReservePrice)
+        {
+            throw new SaleBelowReservePriceException("Sale price cannot be below the lot's reserve price.");
+        }
+
         return _dao.RecordSale(sale);
     }
 
@@ -159,7 +170,17 @@ public sealed class AgriTechService : IAgriTechService
     public IReadOnlyList<LookupRecord> GetSales() => _dao.GetSales();
 
     public IReadOnlyList<YieldPerAcreReport> GetYieldPerAcreReport() => _dao.GetYieldPerAcreReport();
-    public IReadOnlyList<CropCycleFinancialSummary> GetCycleFinancialReport() => _dao.GetCycleFinancialReport();
+
+    public IReadOnlyList<CropCycleFinancialSummary> GetCycleFinancialReport() =>
+        _dao.GetCycleFinancialReport()
+            .Select(summary => CropCycleFinancialCalculator.Calculate(
+                summary.CycleId,
+                summary.CropName,
+                summary.TotalInputCost,
+                summary.GrossRevenue,
+                summary.TotalCommission))
+            .ToList();
+
     public IReadOnlyList<CropProfitReport> GetMostProfitableCropsReport() => _dao.GetMostProfitableCropsReport();
     public IReadOnlyList<MarketPriceInsightReport> GetMarketPriceInsightsReport() => _dao.GetMarketPriceInsightsReport();
 
